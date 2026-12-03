@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>risa fox</title>
+<meta name="description" content="Personal project portfolio.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 7 7%22 shape-rendering=%22crispEdges%22%3E%3Crect x=%221%22 y=%220%22 width=%221%22 height=%221%22 fill=%22%235a2e12%22/%3E%3Crect x=%222%22 y=%220%22 width=%221%22 height=%221%22 fill=%22%235a2e12%22/%3E%3Crect x=%220%22 y=%221%22 width=%221%22 height=%221%22 fill=%22%235a2e12%22/%3E%3Crect x=%221%22 y=%221%22 width=%221%22 height=%221%22 fill=%22%23f5b800%22/%3E%3Crect x=%222%22 y=%221%22 width=%221%22 height=%221%22 fill=%22%23f5b800%22/%3E%3Crect x=%223%22 y=%221%22 width=%221%22 height=%221%22 fill=%22%23111122%22/%3E%3Crect x=%220%22 y=%222%22 width=%221%22 height=%221%22 fill=%22%235a2e12%22/%3E%3Crect x=%221%22 y=%222%22 width=%221%22 height=%221%22 fill=%22%232fbf6a%22/%3E%3Crect x=%222%22 y=%222%22 width=%221%22 height=%221%22 fill=%22%232fbf6a%22/%3E%3Crect x=%223%22 y=%222%22 width=%221%22 height=%221%22 fill=%22%232fbf6a%22/%3E%3Crect x=%221%22 y=%223%22 width=%221%22 height=%221%22 fill=%22%232fbf6a%22/%3E%3Crect x=%222%22 y=%223%22 width=%221%22 height=%221%22 fill=%22%232fbf6a%22/%3E%3Crect x=%223%22 y=%223%22 width=%221%22 height=%221%22 fill=%22%232fbf6a%22/%3E%3Crect x=%224%22 y=%223%22 width=%221%22 height=%221%22 fill=%22%232f7fe0%22/%3E%3Crect x=%221%22 y=%224%22 width=%221%22 height=%221%22 fill=%22%231d4fb4%22/%3E%3Crect x=%222%22 y=%224%22 width=%221%22 height=%221%22 fill=%22%231d4fb4%22/%3E%3Crect x=%221%22 y=%225%22 width=%221%22 height=%221%22 fill=%22%231d4fb4%22/%3E%3Crect x=%222%22 y=%225%22 width=%221%22 height=%221%22 fill=%22%23111122%22/%3E%3Crect x=%220%22 y=%226%22 width=%221%22 height=%221%22 fill=%22%23e0303f%22/%3E%3Crect x=%221%22 y=%226%22 width=%221%22 height=%221%22 fill=%22%23e0303f%22/%3E%3Crect x=%222%22 y=%226%22 width=%221%22 height=%221%22 fill=%22%23e0303f%22/%3E%3Crect x=%223%22 y=%226%22 width=%221%22 height=%221%22 fill=%22%23e0303f%22/%3E%3Crect x=%224%22 y=%226%22 width=%221%22 height=%221%22 fill=%22%23e0303f%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one fixed pixel-art night scene (canvas) behind everything.
+   The skyline is the navigation; every other page is a dialog frame floating over it. */
+:root{
+  --sky:#050818;
+  --panel:#0c1448;
+  --panel-hi:#1d2c80;
+  --edge:#9fc4ff;
+  --ink:#eaf0ff;
+  --muted:#a9b8ee;
+  --accent:#5fe0d0;
+  --warm:#ff9a6b;
+  --display:'Pixelify Sans',ui-monospace,Menlo,Consolas,monospace;
+  --body:'Pixelify Sans',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--sky);color:var(--ink);font:400 18px/1.55 var(--body);overflow:hidden}
+#scene{position:fixed;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges;transition:filter .4s steps(4)}
+body[data-view="page"] #scene{filter:brightness(.55)}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--warm);outline-offset:4px}
+h1,h2,p{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* pixel frame: notched corners from four offset shadows */
+.box{position:relative;margin:4px;background:var(--panel);
+  box-shadow:0 -4px 0 0 var(--edge),0 4px 0 0 var(--edge),-4px 0 0 0 var(--edge),4px 0 0 0 var(--edge)}
+.box::before{content:"";position:absolute;inset:4px;border:4px solid var(--panel-hi);pointer-events:none}
+
+/* top bar */
+.bar{position:fixed;top:0;left:0;right:0;z-index:6;display:flex;justify-content:space-between;align-items:flex-start;padding:12px 12px 0;pointer-events:none}
+.bar>*{pointer-events:auto}
+.group{display:flex;gap:12px}
+.ibtn{width:44px;height:44px;margin:4px;display:grid;place-items:center;border:0;padding:0;cursor:pointer;
+  background:var(--panel);color:var(--ink);font:600 17px var(--display);text-decoration:none;
+  box-shadow:0 -4px 0 0 var(--edge),0 4px 0 0 var(--edge),-4px 0 0 0 var(--edge),4px 0 0 0 var(--edge)}
+.ibtn svg{width:24px;height:24px;fill:currentColor;shape-rendering:crispEdges}
+.ibtn .cut{fill:var(--panel)}
+.ibtn:hover,.ibtn[aria-expanded="true"]{background:var(--accent);color:var(--sky)}
+.ibtn:hover .cut,.ibtn[aria-expanded="true"] .cut{fill:var(--accent)}
+.sitemap{position:fixed;z-index:6;top:76px;left:16px;padding:20px 24px;min-width:220px}
+.sitemap[hidden]{display:none}
+.sitemap ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.sitemap a{display:block;padding:6px 0;text-decoration:none;font:600 20px var(--display)}
+.sitemap a:hover{color:var(--accent)}
+
+/* stage for pages */
+.stage{position:fixed;inset:76px 16px 16px;z-index:2;display:grid;place-items:center}
+.panel{width:min(780px,100%);max-height:100%;overflow:auto;padding:32px 36px}
+.crumb{font:400 15px var(--body);color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.panel h2{font:600 clamp(26px,4vw,34px)/1.15 var(--display);color:var(--accent);margin-bottom:18px;outline:none}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:26px;flex-wrap:wrap}
+.nav{display:inline-flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font:600 18px var(--display);padding:6px 4px}
+.nav:hover{color:var(--accent)}
+.tri{display:inline-block;width:0;height:0;border-style:solid;border-width:7px 0 7px 10px;border-color:transparent transparent transparent currentColor}
+.tri.l{border-width:7px 10px 7px 0;border-color:transparent currentColor transparent transparent}
+
+/* about */
+.about{display:grid;grid-template-columns:264px 1fr;gap:28px;align-items:start}
+.avatar{position:relative;margin:0;line-height:0;cursor:help}
+.avatar img{display:block;width:264px;height:auto;image-rendering:pixelated;image-rendering:crisp-edges}
+.avatar .tip{position:absolute;left:8px;right:8px;bottom:8px;z-index:3;padding:8px 10px;
+  background:var(--panel-hi);color:var(--ink);font:600 17px/1.35 var(--body);opacity:0;pointer-events:none;
+  box-shadow:0 -3px 0 0 var(--edge),0 3px 0 0 var(--edge),-3px 0 0 0 var(--edge),3px 0 0 0 var(--edge)}
+.avatar .tip small{display:block;margin-top:2px;color:var(--muted);font:400 14px/1.35 var(--body)}
+.avatar:hover .tip,.avatar:focus-visible .tip,.avatar.show .tip{opacity:1}
+.about p{font-size:1.2em;line-height:1.5}
+.facts{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:18px 0 0}
+.facts dt{color:var(--accent);font-weight:600}
+.facts dt,.facts dd{font-size:1.1em}
+.facts dd{margin:0}
+
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px}
+.tile{display:grid;gap:8px;padding:10px 10px 14px;background:var(--panel-hi);color:var(--ink);text-decoration:none;
+  box-shadow:0 -3px 0 0 #3b55c4,0 3px 0 0 #3b55c4,-3px 0 0 0 #3b55c4,3px 0 0 0 #3b55c4;margin:3px}
+.tile:hover,.tile:focus-visible{background:var(--accent);color:var(--sky)}
+.tile:hover .tsub,.tile:focus-visible .tsub{color:var(--sky)}
+.tname{font:600 19px/1.2 var(--display)}
+.tsub{color:var(--muted);font-size:15px}
+.thumb{display:block;aspect-ratio:4/3;background-color:var(--c,#2f7fc2);
+  background-image:linear-gradient(45deg,rgba(255,255,255,.2) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.2) 75%),linear-gradient(45deg,rgba(255,255,255,.2) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.2) 75%);
+  background-size:16px 16px;background-position:0 0,8px 8px}
+.pager{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:20px}
+.pg{width:40px;height:40px;display:grid;place-items:center;border:0;background:var(--panel-hi);color:var(--ink);cursor:pointer}
+.pg:hover:not(:disabled){background:var(--accent);color:var(--sky)}
+.pg:disabled{opacity:.35;cursor:default}
+.count{color:var(--muted);font-size:16px}
+
+/* project detail */
+.detail{display:grid;grid-template-columns:200px 1fr;gap:28px;align-items:start}
+.detail .link a{color:var(--warm);font-weight:600}
+.detail .link{margin:6px 0 14px}
+
+/* home */
+.home{position:fixed;inset:0;z-index:2}
+.hero{position:absolute;top:14%;left:0;right:0;text-align:center;font:600 clamp(36px,7vw,68px)/1.1 var(--display);text-shadow:4px 4px 0 var(--sky)}
+.sub{position:absolute;top:calc(14% + clamp(48px,9vw,86px));left:0;right:0;text-align:center;font:400 clamp(20px,2.6vw,26px) var(--body);color:var(--muted);text-shadow:3px 3px 0 var(--sky);min-height:1.6em}
+.caret::after{content:"";display:inline-block;width:.45em;height:.8em;margin-left:.15em;vertical-align:-.05em;background:var(--accent);animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.trails{position:absolute;left:0;right:0;bottom:7%;height:90px;opacity:0}
+.trails.show{opacity:1;transition:opacity .5s steps(4)}
+.trail{position:absolute;bottom:0;transform:translateX(-50%);width:220px;margin:4px;padding:12px 10px;display:grid;justify-items:center;gap:0;
+  background:var(--panel);color:var(--ink);text-decoration:none;font:600 22px/1.2 var(--display);
+  box-shadow:0 -4px 0 0 var(--edge),0 4px 0 0 var(--edge),-4px 0 0 0 var(--edge),4px 0 0 0 var(--edge)}
+.trail small{font:400 14px var(--body);color:var(--muted)}
+.trail:hover,.trail:focus-visible{background:var(--accent);color:var(--sky)}
+.trail:hover small,.trail:focus-visible small{color:var(--sky)}
+.trail:nth-child(1){left:20%}
+.trail:nth-child(2){left:50%}
+.trail:nth-child(3){left:80%}
+
+@media (max-width:700px){
+  .panel{padding:26px 22px}
+  .about,.detail{grid-template-columns:1fr}
+  .avatar img{width:132px}
+  .detail .thumb{max-width:240px}
+  .trails{height:auto;display:flex;flex-direction:column;align-items:center;gap:14px;bottom:5%}
+  .trail{position:static;transform:none;width:min(260px,72vw);min-width:0}
+  .trail small{display:none}
+  .trail:nth-child(n){left:auto}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body data-view="home">
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<header class="bar">
+  <div class="group">
+    <button class="ibtn" id="menuBtn" type="button" aria-label="Site map" aria-expanded="false" aria-controls="sitemap">
+      <svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="2" width="10" height="2"/><rect x="1" y="5" width="10" height="2"/><rect x="1" y="8" width="10" height="2"/></svg>
+    </button>
+    <a class="ibtn" href="#home" aria-label="Home">
+      <svg viewBox="0 0 12 12" aria-hidden="true"><rect x="5" y="1" width="2" height="1"/><rect x="4" y="2" width="4" height="1"/><rect x="3" y="3" width="6" height="1"/><rect x="2" y="4" width="8" height="1"/><rect x="3" y="5" width="6" height="5"/><rect class="cut" x="5" y="7" width="2" height="3"/></svg>
+    </a>
+  </div>
+  <nav class="group" aria-label="Contact">
+    <a class="ibtn" id="lnkIn" href="https://www.linkedin.com/risafox/" target="_blank" rel="noopener" aria-label="LinkedIn (opens in a new tab)">in</a>
+    <a class="ibtn" id="lnkGh" href="https://github.com/risafox/" target="_blank" rel="noopener" aria-label="GitHub (opens in a new tab)">gh</a>
+    <a class="ibtn" id="lnkMail" href="mailto:you@example.com" aria-label="Email">
+      <svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="2" width="10" height="8"/><rect class="cut" x="2" y="3" width="1" height="1"/><rect class="cut" x="3" y="4" width="1" height="1"/><rect class="cut" x="4" y="5" width="1" height="1"/><rect class="cut" x="5" y="6" width="2" height="1"/><rect class="cut" x="7" y="5" width="1" height="1"/><rect class="cut" x="8" y="4" width="1" height="1"/><rect class="cut" x="9" y="3" width="1" height="1"/></svg>
+    </a>
+  </nav>
+</header>
+
+<nav id="sitemap" class="box sitemap" aria-label="Site map" hidden>
+  <ul>
+    <li><a href="#home">home</a></li>
+    <li><a href="#about">about me</a></li>
+    <li><a href="#projects">technical projects</a></li>
+    <li><a href="#hobbies">hobby projects</a></li>
+  </ul>
+</nav>
+
+<main id="main" tabindex="-1"></main>
+<noscript><p style="position:fixed;inset:80px 20px auto;z-index:9">This site needs JavaScript to draw its scene and pages.</p></noscript>
+
+<script>
+/* ================== EDIT ME: content ================== */
+const CONTACT = {
+  linkedin: 'https://www.linkedin.com/',
+  github: 'https://github.com/',
+  email: 'mailto:you@example.com'
+};
+const HERO = "hi, i'm risa";
+const SUB = 'welcome to my page';
+const ABOUT = {
+  paras: [
+    "hi, i'm risa, a software dev based in vancouver, canada. i've been working as a swe for 3 years, primarily in infrastructure, cloud, and devops"
+  ],
+  facts: [
+    ['uni', 'ubc cs and microbiology'],
+    ['experience', 'electronic arts (present job), sap, intel/solidigm']
+  ]
+};
+const DATA = {
+  tech: {
+    route: 'projects', single: 'project', label: 'technical projects',
+    prev: { href: '#about', label: 'about me' },
+    next: { href: '#hobbies', label: 'hobbies' },
+    items: [
+      { title: 'Project one',   tag: 'tag · tag', c: '#2f7fc2', link: 'https://github.com/', linkLabel: 'view on github', about: '[Short description. Lead with the problem and the result.]' },
+      { title: 'Project two',   tag: 'tag · tag', c: '#1f9fb8', link: 'https://github.com/', linkLabel: 'view on github', about: '[Short description. Lead with the problem and the result.]' },
+      { title: 'Project three', tag: 'tag · tag', c: '#4a5ec8', link: 'https://github.com/', linkLabel: 'view on github', about: '[Short description. Lead with the problem and the result.]' },
+      { title: 'Project four',  tag: 'tag · tag', c: '#27aaa8', link: 'https://github.com/', linkLabel: 'view on github', about: '[Short description. Lead with the problem and the result.]' }
+    ]
+  },
+  hobby: {
+    route: 'hobbies', single: 'hobby', label: 'hobby projects',
+    prev: { href: '#projects', label: 'technical projects' },
+    next: { href: '#home', label: 'home' },
+    items: [
+      { title: 'Hobby one',   tag: 'tag', c: '#3c8fd0', link: 'https://github.com/', linkLabel: 'view project', about: '[Short description.]' },
+      { title: 'Hobby two',   tag: 'tag', c: '#5a6fe0', link: 'https://github.com/', linkLabel: 'view project', about: '[Short description.]' },
+      { title: 'Hobby three', tag: 'tag', c: '#1f98a6', link: 'https://github.com/', linkLabel: 'view project', about: '[Short description.]' }
+    ]
+  }
+};
+/* ====================================================== */
+
+/* ---------- pages, routing, typed text ---------- */
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PAGE = 3;
+const main = document.getElementById('main');
+const menuBtn = document.getElementById('menuBtn');
+const sitemap = document.getElementById('sitemap');
+const tilePage = { tech: 0, hobby: 0 };
+let homeSeen = false, typer = null, skipAll = false;
+
+document.getElementById('lnkIn').href = CONTACT.linkedin;
+document.getElementById('lnkGh').href = CONTACT.github;
+document.getElementById('lnkMail').href = CONTACT.email;
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function cancelTyping(){ if (typer) { clearTimeout(typer.t); typer = null; } skipAll = false; }
+function skipTyping(){ if (typer) { skipAll = true; typer.finish(); } }
+addEventListener('pointerdown', skipTyping);
+addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') skipTyping(); });
+
+/* Visible copy is aria-hidden and typed; a full hidden copy stays in the DOM for screen readers and search. */
+function typeText(el, text, done, speed){
+  const vis = document.createElement('span'); vis.setAttribute('aria-hidden', 'true');
+  const sr = document.createElement('span'); sr.className = 'sr'; sr.textContent = text;
+  el.textContent = ''; el.append(sr, vis);
+  if (REDUCED || skipAll) { vis.textContent = text; if (done) done(); return; }
+  let i = 0;
+  const me = { t: 0, finish(){ clearTimeout(me.t); if (typer === me) typer = null; vis.textContent = text; if (done) done(); } };
+  typer = me;
+  (function tick(){
+    i++; vis.textContent = text.slice(0, i);
+    if (i >= text.length) { if (typer === me) typer = null; if (done) done(); return; }
+    me.t = setTimeout(tick, /[.,!?]/.test(text[i - 1]) ? 120 : (speed || 24));
+  })();
+}
+
+function frame(title, crumb, body, foot){
+  return '<div class="stage"><section class="box panel" aria-labelledby="ptitle">' +
+    (crumb ? '<p class="crumb">' + esc(crumb) + '</p>' : '') +
+    '<h2 id="ptitle" tabindex="-1">' + esc(title) + '</h2>' + body +
+    '<div class="foot">' + foot + '</div></section></div>';
+}
+const navR = (href, label) => '<a class="nav" href="' + href + '">next: ' + esc(label) + ' <span class="tri" aria-hidden="true"></span></a>';
+const navP = (href, label) => '<a class="nav" href="' + href + '"><span class="tri l" aria-hidden="true"></span> previous: ' + esc(label) + '</a>';
+const navL = (href, label) => '<a class="nav" href="' + href + '"><span class="tri l" aria-hidden="true"></span> ' + esc(label) + '</a>';
+
+function renderHome(){
+  const first = !homeSeen; homeSeen = true;
+  main.innerHTML =
+    '<section class="home" aria-labelledby="hi">' +
+      '<h1 class="hero" id="hi" tabindex="-1"></h1><p class="sub" id="sub"></p>' +
+      '<nav class="trails" aria-label="Pages">' +
+        '<a class="trail" href="#about">about me</a>' +
+        '<a class="trail" href="#projects">tech projects</a>' +
+        '<a class="trail" href="#hobbies">hobby projects</a>' +
+      '</nav></section>';
+  const h = document.getElementById('hi'), sub = document.getElementById('sub');
+  const trails = main.querySelector('.trails');
+  const reveal = () => trails.classList.add('show');
+  if (!first) skipAll = true;
+  h.classList.add('caret');
+  typeText(h, HERO, () => {
+    h.classList.remove('caret'); sub.classList.add('caret');
+    typeText(sub, SUB, () => { sub.classList.remove('caret'); reveal(); });
+  }, 48);
+}
+
+function renderAbout(){
+  const facts = ABOUT.facts.map(f => '<dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd>').join('');
+  main.innerHTML = frame('about me', '',
+    '<div class="about"><figure class="avatar" tabindex="0" aria-label="my stardew valley character! Art from Stardew Valley by ConcernedApe.">' +
+      '<img src="assets/stardew-avatar.png" alt="Pixel-art Stardew Valley character with dark hair, a white flower, a white top and a brown skirt">' +
+      '<figcaption class="tip" role="tooltip">my stardew valley character!<small>Art: Stardew Valley, \u00a9 ConcernedApe</small></figcaption></figure>' +
+      '<div><p>' + esc(ABOUT.paras.join(' ')) + '</p><dl class="facts">' + facts + '</dl></div></div>',
+    navP('#home', 'home') + navR('#projects', 'personal projects'));
+}
+
+function renderList(kind){
+  const D = DATA[kind], pages = Math.ceil(D.items.length / PAGE);
+  const p = Math.min(tilePage[kind], pages - 1); tilePage[kind] = p;
+  const tiles = D.items.slice(p * PAGE, p * PAGE + PAGE).map((it, j) => {
+    const i = p * PAGE + j;
+    return '<a class="tile" href="#' + D.single + '-' + i + '"><span class="thumb" style="--c:' + it.c + '"></span><span class="tname">' + esc(it.title) + '</span><span class="tsub">' + esc(it.tag) + '</span></a>';
+  }).join('');
+  const pager = pages > 1
+    ? '<div class="pager"><button class="pg" type="button" data-dir="-1" aria-label="Previous ' + esc(D.label) + '"' + (p === 0 ? ' disabled' : '') + '><span class="tri l" aria-hidden="true"></span></button>' +
+      '<span class="count" aria-live="polite">' + (p + 1) + ' / ' + pages + '</span>' +
+      '<button class="pg" type="button" data-dir="1" aria-label="More ' + esc(D.label) + '"' + (p === pages - 1 ? ' disabled' : '') + '><span class="tri" aria-hidden="true"></span></button></div>'
+    : '';
+  main.innerHTML = frame(D.label, '', '<div class="tiles">' + tiles + '</div>' + pager,
+    navP(D.prev.href, D.prev.label) + navR(D.next.href, D.next.label));
+  main.dataset.kind = kind;
+}
+
+function renderDetail(kind, i){
+  const D = DATA[kind], it = D.items[i];
+  if (!it) { location.hash = D.route; return; }
+  tilePage[kind] = Math.floor(i / PAGE);
+  const n = D.items.length, nxt = (i + 1) % n, prv = (i - 1 + n) % n;
+  main.innerHTML = frame(it.title, D.label,
+    '<div class="detail"><span class="thumb" style="--c:' + it.c + '"></span><div>' +
+      '<p class="tsub">' + esc(it.tag) + '</p>' +
+      '<p class="link"><a href="' + esc(it.link) + '" target="_blank" rel="noopener">' + esc(it.linkLabel) + ' <span class="sr">(opens in a new tab)</span></a></p>' +
+      '<p id="blurb"></p></div></div>',
+    (n > 1 ? '<a class="nav" href="#' + D.single + '-' + prv + '"><span class="tri l" aria-hidden="true"></span> previous project</a>' : '') +
+    '<a class="nav" href="#' + D.route + '">back to all ' + (kind === 'tech' ? 'projects' : 'hobbies') + '</a>' +
+    (n > 1 ? '<a class="nav" href="#' + D.single + '-' + nxt + '">next project <span class="tri" aria-hidden="true"></span></a>' : ''));
+  typeText(document.getElementById('blurb'), it.about, null, 16);
+}
+
+function route(){
+  cancelTyping();
+  setMenu(false);
+  const h = location.hash.slice(1);
+  let m, view = 'page', title = 'risa fox';
+  if (h === 'about') { renderAbout(); title = 'about me · risa fox'; }
+  else if (h === 'projects') { renderList('tech'); title = 'technical projects · risa fox'; }
+  else if (h === 'hobbies') { renderList('hobby'); title = 'hobby projects · risa fox'; }
+  else if ((m = h.match(/^project-(\d+)$/))) { renderDetail('tech', +m[1]); title = 'project · risa fox'; }
+  else if ((m = h.match(/^hobby-(\d+)$/))) { renderDetail('hobby', +m[1]); title = 'hobby · risa fox'; }
+  else { renderHome(); view = 'home'; }
+  document.body.dataset.view = view;
+  document.title = title;
+  if (view === 'page') { const hd = main.querySelector('h2'); if (hd) hd.focus({ preventScroll: true }); }
+}
+addEventListener('hashchange', route);
+
+main.addEventListener('click', e => {
+  const av = e.target.closest('.avatar'); if (av) { av.classList.toggle('show'); return; }
+  const b = e.target.closest('.pg'); if (!b || b.disabled) return;
+  const kind = main.dataset.kind; tilePage[kind] += +b.dataset.dir;
+  renderList(kind);
+  const nb = main.querySelector('.pg:not(:disabled)'); if (nb) nb.focus();
+});
+
+function setMenu(open){
+  sitemap.hidden = !open; menuBtn.setAttribute('aria-expanded', String(open));
+}
+menuBtn.addEventListener('click', () => setMenu(sitemap.hidden));
+addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (!sitemap.hidden) { setMenu(false); menuBtn.focus(); return; }
+  const h = location.hash.slice(1), m = h.match(/^(project|hobby)-\d+$/);
+  if (m) location.hash = m[1] === 'project' ? 'projects' : 'hobbies';
+  else if (h && h !== 'home') location.hash = 'home';
+});
+
+/* ---------- the scene: procedural pixel-art placeholder ---------- */
+(function(){
+  const canvas = document.getElementById('scene'), ctx = canvas.getContext('2d');
+  let S = 3, W = 0, H = 0, L = {}, stars = [], clouds = [], geo = {}, moon = {}, raf = 0;
+
+  const hex = h => { const n = parseInt(h.slice(1), 16); return (255 << 24) | ((n & 255) << 16) | (((n >> 8) & 255) << 8) | ((n >> 16) & 255); };
+  const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const hash = (i, s) => { const x = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return x - Math.floor(x); };
+  const vn = (x, s) => { const i = Math.floor(x), f = x - i, t = f * f * (3 - 2 * f), a = hash(i, s), b = hash(i + 1, s); return a + (b - a) * t; };
+  const lp = (x, c, h, w, p) => { const d = Math.abs(x - c) / w; return d >= 1 ? 0 : h * Math.pow(1 - d, p || 1); };
+
+  /* palette: the reference night purples and teals, pushed toward blue */
+  const SKY = ['#050818','#080d2a','#0b1440','#101c58','#162672','#1f2f8c','#2b38a2','#3f3fb4','#5b3fc0','#7a40c8'].map(hex);
+  const WATER = ['#243593','#1c2b84','#162274','#111b64','#0d1555','#090f45'].map(hex);
+  const P = {
+    far:  { lit: ['#5663a8','#4d5b9e'], dark: ['#3b4684','#343e78'], mid: ['#444f8e','#3d4884'], deep: '#2f3970', rim: '#7080c8' },
+    mid:  { lit: ['#3c8fd0','#3283c6'], dark: ['#1f5aa0','#1a5094'], mid: ['#2a6fb4','#2563a6'], deep: '#154484', rim: '#7fc0f0' },
+    near: { lit: ['#2fc0b8','#27aaa8'], dark: ['#16808e','#126f84'], mid: ['#1f98a6','#1b8a9c'], deep: '#0e5a78', rim: '#7ff0d8' }
+  };
+  for (const k in P) { const q = P[k]; q.lit = q.lit.map(hex); q.dark = q.dark.map(hex); q.mid = q.mid.map(hex); q.deep = hex(q.deep); q.rim = hex(q.rim); }
+
+  function mk(){ const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); const img = x.createImageData(W, H); return { c, x, img, p: new Uint32Array(img.data.buffer) }; }
+  const put = (l, x, y, col) => { if (x >= 0 && x < W && y >= 0 && y < H) l.p[y * W + x] = col; };
+  const flush = l => l.x.putImageData(l.img, 0, 0);
+
+  function fillMtn(l, ridge, bottom, pal, deepAt, snow){
+    for (let x = 0; x < W; x++){
+      const s = ridge[Math.max(0, x - 2)] - ridge[Math.min(W - 1, x + 2)];
+      const set = s > 0 ? pal.lit : s < 0 ? pal.dark : pal.mid;
+      for (let y = ridge[x]; y < bottom; y++){
+        const d = y - ridge[x];
+        let col;
+        if (snow && ridge[x] < snow.y && y < snow.y + ((vn(x / 2.5, 6) * 5) | 0)) col = s > 0 ? snow.lit : snow.dark;
+        else if (d === 0 && s > 0) col = pal.rim;
+        else col = d > deepAt ? pal.deep : set[((d + (x >> 1)) % 7) < 3 ? 0 : 1];
+        put(l, x, y, col);
+      }
+    }
+  }
+
+  /* mountain body: snow above the jagged snowline, forest and rock below it */
+  const prep = q => ({ snowL: q.snowL.map(hex), snowD: q.snowD.map(hex), forL: q.forL.map(hex), forD: q.forD.map(hex), deep: hex(q.deep), edge: hex(q.edge), rimL: hex(q.rimL) });
+  const PAL = {
+    back:  { snowL: ['#9fb0e8','#94a5e2'], snowD: ['#6b7cc6','#6072bd'], forL: ['#2f72b2','#215893'], forD: ['#1a4e88','#10346a'], deep: '#0f2f66', edge: '#6f84d0', rimL: '#f2f7ff' },
+    mid:   { snowL: ['#f2f7ff','#e0eaff'], snowD: ['#bac8f7','#adbcf0'], forL: ['#3283ba','#21679f'], forD: ['#14527f','#0b3868'], deep: '#0a3262', edge: '#7f94de', rimL: '#ffffff' },
+    front: { snowL: ['#f2f7ff','#e0eaff'], snowD: ['#bac8f7','#adbcf0'], forL: ['#2676a8','#175888'], forD: ['#12456f','#092b58'], deep: '#082750', edge: '#8fa2ec', rimL: '#ffffff' }
+  };
+  function faceMask(ridge){
+    const face = new Int8Array(W);
+    for (let x = 0; x < W; x++){ const df = ridge[Math.max(0, x - 7)] - ridge[Math.min(W - 1, x + 7)]; face[x] = df < -1 ? -1 : df > 1 ? 1 : 0; }
+    for (let x = 0; x < W; x++) if (!face[x]) face[x] = x ? face[x - 1] : 1;
+    for (let pass = 0; pass < 3; pass++){
+      for (let x = 0; x < W;){
+        let e = x; while (e < W && face[e] === face[x]) e++;
+        if (e - x < 10){ const v = x > 0 ? face[x - 1] : (e < W ? face[e] : 1); for (let k = x; k < e; k++) face[k] = v; }
+        x = e;
+      }
+    }
+    return face;
+  }
+  function fillMtnRich(l, ridge, bottom, snowY, pal, noSliver, clean){
+    /* light/shadow mask first, then a majority filter so no single-pixel lines or specks survive */
+    let m = new Uint8Array(W * H);
+    for (let x = 0; x < W; x++){
+      const bias = Math.max(-0.22, Math.min(0.22, (ridge[Math.max(0, x - 6)] - ridge[Math.min(W - 1, x + 6)]) * 0.03));
+      for (let y = Math.max(0, ridge[x]); y < bottom; y++) m[y * W + x] = (vn((x + (y - ridge[x]) * 0.9) / 11, 41) + bias > 0.5) ? 1 : 0;
+    }
+    if (clean){
+      const face = faceMask(ridge);
+      for (let x = 0; x < W; x++) for (let y = Math.max(0, ridge[x]); y < bottom; y++) m[y * W + x] = face[Math.max(0, Math.min(W - 1, x + Math.round((y - ridge[x]) * 0.35)))] > 0 ? 1 : 0;
+    }
+    for (let pass = 0; pass < 3; pass++){
+      const n = new Uint8Array(m);
+      for (let x = 1; x < W - 1; x++) for (let y = 1; y < H - 1; y++){
+        if (y < ridge[x] || y >= bottom) continue;
+        let c = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) c += m[(y + dy) * W + x + dx];
+        n[y * W + x] = c >= 5 ? 1 : 0;
+      }
+      m = n;
+    }
+    const sm = new Uint8Array(W * H);
+    for (let x = 0; x < W; x++){
+      const st0 = noSliver ? ridge[x] + Math.max(0, snowY[x] - ridge[x] - 6) : snowY[x];
+      for (let y = Math.max(0, ridge[x]); y < Math.min(bottom, st0); y++) sm[y * W + x] = 1;
+    }
+    if (noSliver){
+      const seen = new Uint8Array(W * H);
+      for (let i0 = 0; i0 < W * H; i0++){
+        if (!sm[i0] || seen[i0]) continue;
+        const comp = [i0]; seen[i0] = 1;
+        for (let k = 0; k < comp.length; k++){
+          const i = comp[k], cx = i % W, cy = (i / W) | 0;
+          for (const j of [cx > 0 ? i - 1 : -1, cx < W - 1 ? i + 1 : -1, cy > 0 ? i - W : -1, cy < H - 1 ? i + W : -1]) if (j >= 0 && sm[j] && !seen[j]){ seen[j] = 1; comp.push(j); }
+        }
+        if (comp.length < 40) for (const i of comp) sm[i] = 0;
+      }
+    }
+    for (let x = 0; x < W; x++){
+      /* front mountain: snow thickness tapers to nothing instead of a thin white outline along the slope */
+      const snowTop = noSliver ? ridge[x] + Math.max(0, snowY[x] - ridge[x] - 6) : snowY[x];
+      for (let y = Math.max(0, ridge[x]); y < bottom; y++){
+        const d = y - ridge[x], lit = m[y * W + x] === 1, st = ((y + (x >> 1)) % 7) < 3 ? 0 : 1;
+        let col;
+        if (sm[y * W + x]) col = lit ? pal.snowL[st] : pal.snowD[st];
+        else col = (Math.max(0, y - snowY[x])) > 22 ? pal.deep : (lit ? pal.forL[st] : pal.forD[st]);
+        put(l, x, y, col);
+      }
+    }
+  }
+  function fillMtnSimple(l, ridge, bottom, snowY, pal){
+    /* one light face and one shadow face per slope: sign of the smoothed slope, short runs merged away */
+    const face = new Int8Array(W);
+    for (let x = 0; x < W; x++){ const df = ridge[Math.max(0, x - 7)] - ridge[Math.min(W - 1, x + 7)]; face[x] = df < -1 ? -1 : df > 1 ? 1 : 0; }
+    for (let x = 0; x < W; x++) if (!face[x]) face[x] = x ? face[x - 1] : 1;
+    for (let pass = 0; pass < 3; pass++){
+      for (let x = 0; x < W;){
+        let e = x; while (e < W && face[e] === face[x]) e++;
+        if (e - x < 10){ const v = x > 0 ? face[x - 1] : (e < W ? face[e] : 1); for (let k = x; k < e; k++) face[k] = v; }
+        x = e;
+      }
+    }
+    for (let x = 0; x < W; x++){
+      for (let y = ridge[x]; y < bottom; y++){
+        const d = y - ridge[x], lit = face[Math.max(0, Math.min(W - 1, x + Math.round(d * 0.35)))] > 0;
+        let col;
+        if (y < snowY[x]) col = lit ? pal.snowL[0] : pal.snowD[0];
+        else col = (y - snowY[x]) > 24 ? pal.deep : (lit ? pal.forL[0] : pal.forD[0]);
+        put(l, x, y, col);
+      }
+    }
+  }
+
+  function cloudSprite(w){
+    const h = Math.max(8, Math.round(w * 0.38)), c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d'), r = rng(w * 13 + 5), n = 3 + Math.floor(r() * 2), cs = [];
+    for (let i = 0; i < n; i++) cs.push({ cx: w * (0.18 + 0.64 * i / (n - 1)) + (r() - .5) * 3, cy: h * 0.62 - r() * h * 0.2, rad: h * (0.34 + r() * 0.22) });
+    const inside = (px, py) => py >= 0 && py <= h - 2 && cs.some(q => { const dx = px - q.cx, dy = py - q.cy; return dx * dx + dy * dy <= q.rad * q.rad; });
+    for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) if (inside(px, py)){
+      x.fillStyle = !inside(px, py - 1) ? '#6f83e0' : (py > h * 0.62 ? '#27358e' : '#33449f');
+      x.fillRect(px, py, 1, 1);
+    }
+    return c;
+  }
+
+  function build(){
+    S = Math.max(2, Math.min(Math.floor(innerWidth / 220), Math.round(innerHeight / 200)));
+    W = Math.ceil(innerWidth / S); H = Math.ceil(innerHeight / S);
+    canvas.width = W; canvas.height = H; canvas.style.width = W * S + 'px'; canvas.style.height = H * S + 'px';
+    const portrait = W < H * 0.8;
+    const waterTop = Math.round(H * (portrait ? 0.70 : 0.76)), u = portrait ? Math.min(H * 0.55, W * 1.5) : Math.min(H, W * 0.9);
+    geo = { waterTop, u };
+
+    /* sky: hard bands with a dithered seam, then moon + halo */
+    const sky = mk(), N = SKY.length;
+    for (let y = 0; y < H; y++){
+      const f = Math.min(1, y / waterTop) * (N - 1), i = Math.min(N - 1, Math.floor(f)), fr = f - i;
+      for (let x = 0; x < W; x++) put(sky, x, y, (i < N - 1 && fr > 0.8 && ((x + y) & 1)) ? SKY[i + 1] : SKY[i]);
+    }
+    moon = portrait
+      ? { x: Math.round(W * 0.8), y: Math.round(H * 0.31), r: Math.max(6, Math.round(u * 0.05)) }
+      : { x: Math.round(W * 0.14), y: Math.round(H * 0.17), r: Math.max(6, Math.round(u * 0.05)) };
+    const halo1 = hex('#243694'), halo2 = hex('#162468'), mc = hex('#eef2ff'), ms = hex('#c7d0f5'), cr = hex('#b2bbe8');
+    for (let dy = -moon.r - 7; dy <= moon.r + 7; dy++) for (let dx = -moon.r - 7; dx <= moon.r + 7; dx++){
+      const d2 = dx * dx + dy * dy, r2 = moon.r * moon.r + moon.r * 0.4, x = moon.x + dx, y = moon.y + dy;
+      if (d2 <= r2) put(sky, x, y, (dx > 0 && d2 > moon.r * moon.r * 0.62) ? ms : mc);
+      else if (d2 <= (moon.r + 3) * (moon.r + 3)) { if ((x + y) & 1) put(sky, x, y, halo1); }
+      else if (d2 <= (moon.r + 7) * (moon.r + 7)) { if (((x + y) & 1) && (((x >> 1) + (y >> 1)) & 1)) put(sky, x, y, halo2); }
+    }
+    [[-.3, -.3, 1], [.35, .25, 1], [-.1, .45, 2]].forEach(c => { for (let k = 0; k < c[2]; k++) put(sky, moon.x + Math.round(c[0] * moon.r) + k, moon.y + Math.round(c[1] * moon.r), cr); });
+    flush(sky); L.sky = sky;
+
+    /* stars */
+    const r = rng(7); stars = [];
+    const count = Math.round(W * waterTop / 650);
+    while (stars.length < count){
+      const x = Math.floor(r() * W), y = Math.floor(r() * waterTop * 0.62), k = r();
+      if ((x - moon.x) ** 2 + (y - moon.y) ** 2 < (moon.r + 9) ** 2) continue;
+      stars.push({ x, y, k: k < 0.68 ? 0 : k < 0.9 ? 1 : 2, ph: r() * 6.28, sp: 0.8 + r() * 2 });
+    }
+
+    /* clouds */
+    const sc = Math.max(0.7, u / 225);
+    /* spread evenly across the sky, staggered in height, near-equal speeds so the gaps stay open */
+    clouds = [[38, .34, 2.2], [26, .13, 2.4], [44, .06, 2.0], [30, .36, 2.3], [34, .14, 2.1]].map((a, i) => {
+      const w = Math.round(a[0] * sc), sp = cloudSprite(w);
+      return { sp, y: Math.round(a[1] * waterTop), v: a[2], x: (i + 0.35) * (W + w) / 5, w };
+    });
+
+    /* ridgelines */
+    /* Layout follows the hand-drawn sketch. Sketch units: x runs 80..2060 across the scene,
+       heights are measured up from the waterline. L2 is the back ridge with the two "ears",
+       L1 the left mountain with the ski run, L3 the big right mountain with the gondola. */
+    const hs = 0.43 * u / 600;
+    const SX = x => 80 + x / (W - 1) * 1980;
+    const PX = xs => Math.round((xs - 80) / 1980 * (W - 1));
+    const interp = (pts, xs) => {
+      if (xs <= pts[0][0]) return pts[0][1];
+      for (let i = 1; i < pts.length; i++) if (xs <= pts[i][0]){ const a = pts[i - 1], b = pts[i], t = (xs - a[0]) / (b[0] - a[0]); return a[1] + (b[1] - a[1]) * t; }
+      return pts[pts.length - 1][1];
+    };
+    const L1P = [[0,380],[60,395],[130,450],[250,500],[350,498],[450,505],[510,515],[560,505],[640,490],[760,440],[900,390],[1040,325],[1100,312],[1185,272],[1250,240],[2100,150]];
+    const ear = (cx, hw, top, base) => { const a = []; for (let k = -48; k <= 48; k++){ const t = k / 48; a.push([cx + t * hw, base + (top - base) * Math.pow(Math.max(0, 1 - t * t), 0.55)]); } return a; };
+    const L2P = [[0,420],[560,470],[600,480],[700,490],[775,498]].concat(ear(818, 34, 545, 499), ear(916, 34, 545, 499), [[975,497],[1040,488],[1100,462],[1200,468],[1260,455],[1330,425],[1500,420],[2100,400]]);
+    const L3P = [[0,0],[870,0],[890,80],[1440,530],[1500,536],[1560,538],[1600,525],[1670,505],[1750,560],[1830,600],[1930,580],[2000,550],[2100,530]];
+    const tri = t => Math.abs((((t % 1) + 1) % 1) * 2 - 1);
+    const r1 = new Int16Array(W), r2 = new Int16Array(W), r3 = new Int16Array(W), snowY = new Int16Array(W), near = new Int16Array(W);
+    for (let x = 0; x < W; x++){
+      const xs = SX(x);
+      r1[x] = Math.round(waterTop - interp(L1P, xs) * hs - (vn(x / 3.5, 9) - 0.5) * 2.4);
+      r2[x] = Math.round(waterTop - interp(L2P, xs) * hs - (vn(x / 3, 19) - 0.5) * 1.6);
+      r3[x] = Math.round(waterTop - interp(L3P, xs) * hs - (vn(x / 4, 29) - 0.5) * 1.6);
+      /* jagged snowline at about half height; snow above it, none below */
+      const base = xs < 1185 ? 272 : xs < 1250 ? 272 + (xs - 1185) / 65 * 31 : 303;
+      const amp = xs < 1185 ? 34 : 45, per = xs < 1185 ? 170 : 210;
+      snowY[x] = Math.round(waterTop - hs * (base + amp * (tri(xs / per) * 2 - 1) + (vn(xs / 45, 31) - 0.5) * 26));
+      near[x] = Math.round(waterTop - hs * (62 + 16 * (tri(xs / 150) * 2 - 1)));
+    }
+    const fillMtn2 = innerWidth >= 1100 ? fillMtnRich : fillMtnSimple;
+    const l2 = mk(); fillMtn2(l2, r2, waterTop, snowY, prep(PAL.back), false, true); flush(l2); L.l2 = l2;
+    const l1 = mk(); fillMtn2(l1, r1, waterTop, snowY, prep(PAL.mid)); flush(l1); L.l1 = l1;
+    const l3 = mk(); fillMtn2(l3, r3, waterTop, snowY, prep(PAL.front), true); flush(l3); L.l3 = l3;
+
+    /* ski-lift posts and gondola cable (static); cabins and skier are drawn per frame */
+    const dec = mk(), PC = hex('#c9d4ff'), CD = hex('#6c80c8');
+    const post = (px, ytop, hgt) => { for (let k = 0; k < hgt; k++) put(dec, px, ytop + k, PC); put(dec, px - 1, ytop, PC); put(dec, px + 1, ytop, PC); };
+    const px1 = PX(505), px2 = PX(1040);
+    const gb0 = { x: PX(1350), y: Math.round(waterTop - 60 * hs) }, gt = { x: PX(1640), y: Math.round(waterTop - 552 * hs) };
+    /* cabins ride the whole cable down to the shoreline, drawn in front of the trees so they never vanish */
+    let gb = gb0;
+    for (let i = 0; i <= 200; i++){
+      const f = i / 200, cx = Math.round(gb0.x + (gt.x - gb0.x) * f), cy = Math.round(gb0.y + (gt.y - gb0.y) * f);
+      if (cy + 6 <= near[Math.max(0, Math.min(W - 1, cx))] + 2){ gb = { x: cx, y: cy }; break; }
+    }
+    /* cable: two-pixel anti-aliased line so the steep run reads as a smooth diagonal, not a staircase */
+    const cabCol = (h, a) => (Math.round(a * 255) << 24) | (hex(h) & 0xffffff);
+    const cdx = gt.x - gb0.x, cdy = gt.y - gb0.y, steepRun = Math.abs(cdy) > Math.abs(cdx), n = steepRun ? Math.abs(cdy) : Math.abs(cdx);
+    for (let i = 0; i <= n; i++){
+      const f = i / n, cx = gb0.x + cdx * f, cy = gb0.y + cdy * f;
+      const base = steepRun ? Math.floor(cx) : Math.floor(cy), fr = steepRun ? cx - base : cy - base;
+      const above = cy < snowY[Math.max(0, Math.min(W - 1, Math.round(cx)))], c = above ? '#6c80c8' : '#c9d4ff';
+      if (steepRun){ const y = Math.round(cy); put(dec, base, y, cabCol(c, 1 - fr)); put(dec, base + 1, y, cabCol(c, fr)); }
+      else { const x = Math.round(cx); put(dec, x, base, cabCol(c, 1 - fr)); put(dec, x, base + 1, cabCol(c, fr)); }
+    }
+    post(gb0.x, gb0.y - 1, 6); post(gt.x, gt.y - 1, 9);
+    flush(dec); L.dec = dec;
+    geo.gond = { x0: gb.x, y0: gb.y, x1: gt.x, y1: gt.y };
+    geo.ridge = r1; geo.xTop = px1; geo.xBot = px2;
+
+    /* shore with trees */
+    const nearL = mk(); fillMtn(nearL, near, waterTop, P.near, u * 0.03);
+    const tc = hex('#0b3a5e');
+    for (let x = 0; x < W; x += 3 + ((hash(x, 12) * 4) | 0)){
+      const tall = hash(x, 13) > 0.9;
+      const h = tall ? 14 + ((hash(x, 14) * 8) | 0) : 3 + ((hash(x, 11) * 5) | 0);
+      for (let k = 0; k < h; k++){ const w = Math.min(Math.floor(k / 2), tall ? 4 : 3); for (let dx = -w; dx <= w; dx++) put(nearL, x + dx, near[x] - h + k + 1, tc); }
+    }
+    flush(nearL); L.near = nearL;
+
+    /* water */
+    const wl = mk(), wr = rng(33), wn = WATER.length;
+    for (let y = waterTop; y < H; y++){
+      const f = (y - waterTop) / (H - waterTop) * (wn - 1), i = Math.min(wn - 1, Math.floor(f)), fr = f - i;
+      for (let x = 0; x < W; x++) put(wl, x, y, (i < wn - 1 && fr > 0.8 && ((x + y) & 1)) ? WATER[i + 1] : WATER[i]);
+    }
+    const ripple = hex('#3a4cb4');
+    for (let n = 0, m = Math.round(W * (H - waterTop) / 90); n < m; n++){
+      const x = Math.floor(wr() * W), y = waterTop + 2 + Math.floor(wr() * (H - waterTop - 3)), len = 2 + Math.floor(wr() * 5);
+      for (let k = 0; k < len; k++) put(wl, x + k, y, ripple);
+    }
+    flush(wl); L.water = wl;
+
+  }
+
+  /* ---------- per-frame drawing ---------- */
+  /* skier sprites, facing right: H hat, Y goggles, K boots, O jacket, B glove, P pants, G pole, N ski */
+  const SKI = ['.HH....', 'HYYK...', 'HOOO...', '.OOOB..', '.PP....', '.PK....', 'NNNNN..'];
+  const SKIFLY = SKI.map((r, i) => (i === 1 || i === 2) ? '.' + r.slice(1) : r);
+  const WALK = [
+    ['.HH....', 'HYYK...', 'HOOO...', 'NOOOB..', 'NPP....', 'NP.P...', 'KK.KK..'],
+    ['.HH....', 'HYYK...', 'HOOO...', 'NOOOB..', 'NPP....', 'NPP....', '.KK....']
+  ];
+  const SKCOL = { H: '#5a2e12', Y: '#f5b800', K: '#111122', O: '#2fbf6a', B: '#2f7fe0', P: '#1d4fb4', G: '#8a90a4', N: '#e0303f' };
+  function drawSkier(t){
+    const T = 22.4; let c = t % T, mode, x, show = true, bob = 0, fr = 0;
+    if (REDUCED) { mode = 'stand'; x = geo.xTop; }
+    else if (c < 0.6) { mode = 'stand'; x = geo.xTop; show = Math.floor(c * 10) % 2 === 0; }
+    else if ((c -= 0.6) < 5) { mode = 'ski'; const q = c / 5; x = Math.round(geo.xTop + (geo.xBot - geo.xTop) * q * q); }
+    else if ((c -= 5) < 0.8) { mode = 'stand'; x = geo.xBot; }
+    else { c -= 0.8; mode = 'hike'; x = Math.round(geo.xBot + (geo.xTop - geo.xBot) * Math.min(1, c / 16)); fr = Math.floor(c * 3) % 2; bob = fr; }
+    if (!show) return;
+    const dir = Math.sign(geo.xBot - geo.xTop) || 1, d = mode === 'hike' ? -dir : dir;
+    const ry = ox => geo.ridge[Math.max(0, Math.min(W - 1, ox))];
+    const spr = mode === 'hike' ? WALK[fr] : mode === 'ski' ? SKIFLY : SKI;
+    const y0 = Math.round((ry(x - 2 * d) + ry(x + 2 * d)) / 2) - 1 - (mode === 'hike' ? bob : 0);
+    for (let r = 0; r < spr.length; r++){
+      for (let q = 0; q < 7; q++){
+        const ch = spr[r][q]; if (ch === '.') continue;
+        ctx.fillStyle = SKCOL[ch];
+        ctx.fillRect(x + (q - 2) * d, y0 - (spr.length - 1 - r), 1, 1);
+      }
+    }
+    if (mode === 'ski'){
+      /* ponytail streams out behind and flutters */
+      const flap = Math.floor(t * 9) % 2, ty = y0 - (spr.length - 2);
+      ctx.fillStyle = SKCOL.H;
+      ctx.fillRect(x - 2 * d, ty, 1, 1); ctx.fillRect(x - 3 * d, ty + flap, 1, 1);
+    }
+  }
+
+  function frameDraw(now){
+    const t = now / 1000;
+    ctx.drawImage(L.sky.c, 0, 0);
+    for (const s of stars){
+      const v = Math.sin(t * s.sp + s.ph);
+      if (s.k === 0) { if (v > -0.7) { ctx.fillStyle = '#7d8fe0'; ctx.fillRect(s.x, s.y, 1, 1); } }
+      else if (s.k === 1) { ctx.fillStyle = v > 0 ? '#e8edff' : '#aab8f0'; ctx.fillRect(s.x, s.y, 1, 1); }
+      else if (v > 0.2) { ctx.fillStyle = '#9fb0f0'; ctx.fillRect(s.x - 1, s.y, 3, 1); ctx.fillRect(s.x, s.y - 1, 1, 3); ctx.fillStyle = '#fff'; ctx.fillRect(s.x, s.y, 1, 1); }
+      else { ctx.fillStyle = '#cfd8ff'; ctx.fillRect(s.x, s.y, 1, 1); }
+    }
+    for (const c of clouds){
+      const x = REDUCED ? c.x : ((c.x + t * c.v) % (W + c.w)) - c.w;
+      ctx.drawImage(c.sp, Math.round(x), c.y);
+    }
+    ctx.drawImage(L.l2.c, 0, 0);
+    ctx.drawImage(L.l1.c, 0, 0);
+    ctx.drawImage(L.l3.c, 0, 0);
+    ctx.drawImage(L.dec.c, 0, 0);
+    drawSkier(t);
+    ctx.drawImage(L.near.c, 0, 0);
+    /* gondola cabins pass each other on the cable */
+    const g = geo.gond, gp = REDUCED ? 0.35 : (t / 26) % 1;
+    [gp, 1 - gp].forEach((q, i) => {
+      const cx = Math.round(g.x0 + (g.x1 - g.x0) * q), cy = Math.round(g.y0 + (g.y1 - g.y0) * q);
+      ctx.fillStyle = '#c9d4ff'; ctx.fillRect(cx, cy, 1, 2);
+      ctx.fillStyle = i ? '#e8394a' : '#d92f40'; ctx.fillRect(cx - 2, cy + 2, 5, 3);
+      ctx.fillStyle = '#0c1448'; ctx.fillRect(cx - 1, cy + 3, 3, 1);
+    });
+    ctx.drawImage(L.water.c, 0, 0);
+    /* moon reflection */
+    const rows = Math.floor((H - geo.waterTop - 2) / 3);
+    for (let k = 0; k < rows; k++){
+      const w = Math.max(1, Math.round((2 + k * 0.9) * (0.6 + 0.4 * Math.sin(REDUCED ? k : t * 1.7 + k * 1.3))));
+      ctx.fillStyle = 'rgba(214,222,252,' + Math.max(0.15, 0.85 - k * 0.07).toFixed(2) + ')';
+      ctx.fillRect(moon.x - (w >> 1), geo.waterTop + 2 + k * 3, w, 1);
+    }
+  }
+
+  let last = 0;
+  function loop(now){ if (now - last >= 66) { last = now; frameDraw(now); } raf = requestAnimationFrame(loop); }
+  function start(){
+    cancelAnimationFrame(raf); build();
+    if (REDUCED) frameDraw(0); else raf = requestAnimationFrame(loop);
+  }
+  let rt = 0;
+  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(start, 150); });
+  start();
+})();
+
+route();
+</script>
+</body>
+</html>
